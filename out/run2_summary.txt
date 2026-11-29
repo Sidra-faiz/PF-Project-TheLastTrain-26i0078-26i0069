@@ -1,0 +1,29 @@
+====================================
+       THE LAST TRAIN SUMMARY       
+====================================
+
+Final Score: 10
+Remaining Energy: 93
+Remaining Time: 95
+
+Mission Status: DEFEAT
+
+OBJECTIVE CHECKLIST
+------------------------------------
+Objective 1: COMPLETED
+Objective 2: NOT COMPLETED
+Objective 3: NOT COMPLETED
+Objective 4: NOT COMPLETED
+Objective 5: NOT COMPLETED
+Objective 6: NOT COMPLETED
+Objective 7: NOT COMPLETED
+Objective 8: NOT COMPLETED
+Objective 9: NOT COMPLETED
+Objective 10: NOT COMPLETED
+Objective 11: NOT COMPLETED
+Objective 12: NOT COMPLETED
+Objective 13: NOT COMPLETED
+Objective 14: NOT COMPLETED
+Objective 15: NOT COMPLETED
+Objective 16: COMPLETED
+------------------------------------
