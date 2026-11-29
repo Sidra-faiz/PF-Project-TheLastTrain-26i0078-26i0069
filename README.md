@@ -21,7 +21,7 @@ This project strictly follows primitive procedural programming concepts:
 ## Build Instructions (g++ C++17)
 ```bash
 g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
-./last_train
+./last_train.exe
 ```
 Run from the project root so the `./data` and `./out` paths work.
 
@@ -49,25 +49,24 @@ Item symbols: `<` Master Key, `)` Energy Pack, `\` Emergency Toolkit,
 
 ## Run and Verify Determinism
 The game uses no random values, so the same input always gives the same output.
-1. Build the game (command above) from the project root.
-2. Run with the fixed test input:
+Run these commands in PowerShell from the project root (after building):
 
-       .\last_train.exe < data\test_input.txt
+```powershell
+Get-Content data\test_input.txt | .\last_train.exe > out\run1_console.txt
+Copy-Item out\game_summary.txt out\run1_summary.txt
+Get-Content data\test_input.txt | .\last_train.exe > out\run2_console.txt
+Copy-Item out\game_summary.txt out\run2_summary.txt
+fc.exe out\run1_summary.txt out\run2_summary.txt
+fc.exe out\run1_console.txt out\run2_console.txt
+Get-FileHash out\run1_summary.txt, out\run2_summary.txt
+```
 
-3. Copy `out/game_summary.txt` to `out/run1_summary.txt`.
-4. Run again with the same input and compare:
-
-       fc out\game_summary.txt out\run1_summary.txt
-
-   Both files must be identical (same score, energy, time, objectives).
-
-## Documentation (docs/)
-- `Project_Diagram.jpg`: architecture diagram (files and functions)
-- `Flowchart.png`: game flow from start to end
-- `ConsoleUI.png`: screenshot of the console interface
-
+Both `fc.exe` commands print "no differences encountered", and both
+summary files have the same SHA256 hash. This shows identical resource
+values (Energy, Time, Score) and identical summaries across repeated runs.
 ## Notes
 - Run the game from the project root so `./data` and `./out` paths work.
 - The `out/` folder must exist before running (save and summary files are written there).
 - Invalid or rejected actions cost no Energy or Time.
 - Emergency Access Card gives 3 emergency trips on Lift 2 before the fuse is installed.
+- Starting Energy is 100 and starting Time is 100.
