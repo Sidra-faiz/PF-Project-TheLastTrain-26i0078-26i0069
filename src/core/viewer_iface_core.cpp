@@ -61,6 +61,7 @@ for (int r = 1; r <= ROOMS_PER_FLOOR; r++) {
   cout << "[P] ";
  } else {
   cout << "[ ] ";
+  
  }
  }
  cout << endl;
