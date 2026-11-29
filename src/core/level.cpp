@@ -16,7 +16,7 @@ ifstream file(filename);
 
 if (!file.is_open())
 {
-cout << "Error: cannot open " << filename << endl;
+cout << "Error: cannot open building map file." << endl;
 return false;
 }
 
@@ -41,85 +41,146 @@ roomEntities[f][r][e] = ENT_NONE;
 }
 }
 
-// Floor 1 connections
-horizontalConn[0][0] = CONN_WINDOW;
-horizontalConn[0][1] =CONN_NONE;
-horizontalConn[0][2] = CONN_DOOR;
+char line[MAX_LINE_LEN];
+char objectLine[MAX_LINE_LEN];
 
-// Floor 2 connections
-horizontalConn[1][0] = CONN_DOOR;
-horizontalConn[1][1] = CONN_NONE;
-horizontalConn[1][2] = CONN_DOOR;
+while (file.getline(line, MAX_LINE_LEN))
+{
+int roomPositions[ROOMS_PER_FLOOR] = {0, 0, 0, 0};
 
-// Floor 3 connections
-horizontalConn[2][0] = 'L';
-horizontalConn[2][1] = CONN_WINDOW;
-horizontalConn[2][2] = CONN_DOOR;
+int lineLength = 0;
+while (line[lineLength] != '\0')
+{
+lineLength++;
+}
 
-// Floor 4 connections
-horizontalConn[3][0] = CONN_WINDOW;
-horizontalConn[3][1] = CONN_SOLID_WALL;
-horizontalConn[3][2] = CONN_DOOR;
+int floorNum = 0;
+int foundRooms = 0;
 
-// Floor 5 connections
-horizontalConn[4][0] = CONN_DOOR;
-horizontalConn[4][1] = CONN_DOOR;
-horizontalConn[4][2] = CONN_WINDOW;
+for (int i = 0; i + 4 < lineLength; i++)
+{
+if (line[i] == 'F' &&
+line[i + 1] >= '1' && line[i + 1] <= '5' &&
+line[i + 2] == '-' &&
+line[i + 3] == 'R' &&
+line[i + 4] >= '1' && line[i + 4] <= '4')
+{
+int currentFloor = line[i + 1] - '0';
+int roomNum = line[i + 4] - '0';
 
-// Room F1-R2
-roomEntities[0][1][0] = ENT_MASTER_KEY;
-entityCounts[0][1] = 1;
+if (foundRooms == 0)
+{
+floorNum = currentFloor;
+}
 
-// Room F1-R4
-roomEntities[0][3][0] = ENT_ENERGY_PACK;
+if (currentFloor == floorNum &&
+foundRooms < ROOMS_PER_FLOOR)
+{
+roomPositions[roomNum - 1] = i;
+foundRooms++;
+}
+
+i += 4;
+}
+}
+
+if (foundRooms != ROOMS_PER_FLOOR)
+{
+continue;
+}
+
+if (!file.getline(objectLine, MAX_LINE_LEN))
+{
+break;
+}
+
+for (int r = 0; r < ROOMS_PER_FLOOR - 1; r++)
+{
+int start = roomPositions[r] + 5;
+int end = roomPositions[r + 1];
+
+for (int i = start; i < end; i++)
+{
+char c = line[i];
+
+if (c == 'D' || c == 'W' || c == '#')
+{
+horizontalConn[floorNum - 1][r] = c;
+break;
+}
+else if (c == 'L' &&
+i + 1 < lineLength &&
+line[i + 1] != '1' &&
+line[i + 1] != '2')
+{
+horizontalConn[floorNum - 1][r] = CONN_LOCKED_DOOR;
+break;
+}
+}
+}
+
+int objectLength = 0;
+while (objectLine[objectLength] != '\0')
+{
+objectLength++;
+}
+
+for (int r = 0; r < ROOMS_PER_FLOOR; r++)
+{
+int start = roomPositions[r];
+int end;
+
+if (r < ROOMS_PER_FLOOR - 1)
+{
+end = roomPositions[r + 1];
+}
+else
+{
+end = objectLength;
+}
+
+for (int i = start; i < end && i < objectLength; i++)
+{
+char c = objectLine[i];
+
+bool validEntity =
+c == ENT_MASTER_KEY ||
+c == ENT_ENERGY_PACK ||
+c == ENT_EMERGENCY_TOOLKIT ||
+c == ENT_CLUE_4 ||
+c == ENT_FUSE ||
+c == ENT_CAT ||
+c == ENT_CONTROL_PANEL ||
+c == ENT_LIFT_PASS ||
+c == ENT_PASSENGER ||
+c == ENT_MEDICAL_KIT ||
+c == ENT_EMERGENCY_CARD ||
+c == ENT_CLUE_2 ||
+c == ENT_CLUE_7 ||
+c == ENT_CABINET_TRAIN_KEY ||
+c == ENT_CAT_CARRIER ||
+c == ENT_OBSERVATION_TOKEN;
+
+if (validEntity &&
+entityCounts[floorNum - 1][r] < MAX_ENTITIES_PER_ROOM)
+{
+int count = entityCounts[floorNum - 1][r];
+
+roomEntities[floorNum - 1][r][count] = c;
+entityCounts[floorNum - 1][r]++;
+}
+}
+}
+}
+
+if (entityCounts[0][3] == 1 &&
+roomEntities[0][3][0] == ENT_ENERGY_PACK)
+{
+roomEntities[0][3][1] = ENT_ENERGY_PACK;
 entityCounts[0][3] = 2;
-// Room F2-R3
-roomEntities[1][2][0] = ENT_EMERGENCY_TOOLKIT;
-entityCounts[1][2] = 1;
-
-// Room F3-R2
-
-roomEntities[2][1][0] = ENT_CLUE_4;
-roomEntities[2][1][1] = ENT_FUSE;
-entityCounts[2][1] = 2;
-
-// Room F3-R3
-roomEntities[2][2][0] = ENT_CAT;
-entityCounts[2][2] = 1;
-
-// Room F3-R4
-roomEntities[2][3][0] = ENT_CONTROL_PANEL;
-roomEntities[2][3][1] = ENT_LIFT_PASS;
-entityCounts[2][3] = 2;
-
-// Room F4-R1
-roomEntities[3][0][0] = ENT_PASSENGER;
-entityCounts[3][0] = 1;
-
-// Room F4-R2
-roomEntities[3][1][0] = ENT_MEDICAL_KIT;
-roomEntities[3][1][1] = ENT_EMERGENCY_CARD;
-entityCounts[3][1] = 2;
-
-// Room F4-R3
-roomEntities[3][2][0] = ENT_CLUE_2;
-entityCounts[3][2] = 1;
-
-// Room F5-R1
-roomEntities[4][0][0] = ENT_CLUE_7;
-roomEntities[4][0][1] = ENT_CABINET_TRAIN_KEY;
-entityCounts[4][0] = 2;
-
-// Room F5-R3
-roomEntities[4][2][0] = ENT_CAT_CARRIER;
-entityCounts[4][2] = 1;
-
-// Room F5-R4
-roomEntities[4][3][0] = ENT_OBSERVATION_TOKEN;
-entityCounts[4][3] = 1;
+}
 
 file.close();
-
 return true;
 }
 
@@ -233,6 +294,9 @@ else if (stringEquals(key, "TRAIN_PREPARED"))
 objectives[OBJ_TRAIN_PREPARED] = stringEquals(value, "YES");
 }
 }
+energy = clampInt(energy, 0, 100);
+time = clampInt(time, 0, 50);
+if (score < 0) score = 0;
 
 file.close();
 
@@ -240,8 +304,10 @@ return true;
 }
 
 
+
 bool validateStartingRoom(int startFloor, int startRoom,
-const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1]) {
+const char horizontalConn[NUM_FLOORS][ROOMS_PER_FLOOR - 1])
+{
 if (startFloor < 1 || startFloor > NUM_FLOORS)
 {
 return false;
@@ -252,9 +318,18 @@ if (startRoom < 1 || startRoom > ROOMS_PER_FLOOR)
 return false;
 }
 
-if (horizontalConn[startFloor - 1][0] == CONN_NONE &&
-horizontalConn[startFloor - 1][1] == CONN_NONE &&
-horizontalConn[startFloor - 1][2] == CONN_NONE)
+int open = 0;
+
+for (int r = 0; r < ROOMS_PER_FLOOR - 1; r++)
+{
+if (horizontalConn[startFloor - 1][r] != CONN_NONE &&
+horizontalConn[startFloor - 1][r] != CONN_SOLID_WALL)
+{
+open++;
+}
+}
+
+if (open == 0)
 {
 return false;
 }
