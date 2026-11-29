@@ -13,7 +13,7 @@ void applyResourceDelta(int& energy, int& time, int deltaEnergy, int deltaTime) 
 energy += deltaEnergy;
 time += deltaTime;
 energy = clampInt(energy, 0, MAX_ENERGY); //  energy 0 se 100 k mid ma rhy ga
-time = clampInt(time, 0, MAX_TIME);       // // time 0 se 50 ke beech rahega
+time = clampInt(time, 0, MAX_TIME);       // // time 0 se 100 ke beech rahega
 }
 
 // hasitem wo fix key item dhoondta ha 

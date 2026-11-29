@@ -294,8 +294,8 @@ else if (stringEquals(key, "TRAIN_PREPARED"))
 objectives[OBJ_TRAIN_PREPARED] = stringEquals(value, "YES");
 }
 }
-energy = clampInt(energy, 0, 100);
-time = clampInt(time, 0, 50);
+energy = clampInt(energy, 0, MAX_ENERGY);
+time = clampInt(time, 0, MAX_TIME);
 if (score < 0) score = 0;
 
 file.close();
