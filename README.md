@@ -2,6 +2,13 @@
 
 CS-1002: Programming Fundamentals (AI & DS)
 
+**Team:** Maria Khan (26i0069) and Sidra Faiz (26i0078)
+
+## Objective
+Explore a 5-floor building (20 rooms), rescue the injured passenger and the
+stranded cat, find the three clue digits to open the cabinet (code 427),
+install the fuse, and prepare the train in F5-R2 before Energy or Time reaches 0.
+
 ## Architecture Overview
 This project strictly follows primitive procedural programming concepts:
 - **No Structs / No OOP**: All variables, game statuses, inventory, and building rooms are stored in primitive types (`int`, `char`, `bool`) and multi-dimensional parallel arrays.
@@ -9,10 +16,33 @@ This project strictly follows primitive procedural programming concepts:
 - `src/core/`: Modular implementation files.
 - `data/`: Building map (`building.txt`) and configuration (`initial-state.txt`).
 - `out/`: Runtime save states (`savegame.txt`) and session summary reports (`game_summary.txt`).
-- `docs/`: Blueprint diagrams (`Project_Diagram.jpg`) and documentation.
+- `docs/`: Diagrams and screenshots.
 
 ## Build Instructions (g++ C++17)
 ```bash
 g++ -std=c++17 -Wall -Wextra -Iinclude src/core/*.cpp -o last_train
 ./last_train
 ```
+Run from the project root so the `./data` and `./out` paths work.
+
+## How to Play
+Enter the start floor (1-5) and room (1-4), then choose a command:
+
+| Choice | Command | Input |
+|---|---|---|
+| 1 | Move | target floor, target room |
+| 2 | Inspect room (finds clue digits) | none |
+| 3 | Collect item | item symbol |
+| 4 | Use item | item symbol |
+| 5 | Unlock cabinet | code |
+| 6 | Save game | none |
+| 7 | Load game | none |
+| 8 | Quit | none |
+
+Item symbols: `<` Master Key, `)` Energy Pack, `\` Emergency Toolkit,
+`*` Fuse, `(` Lift Pass, `%` Medical Kit, `$` Emergency Access Card,
+`@` Cat Carrier, `&` Observation Token, `^` Train Key.
+
+## Output Files
+- `out/savegame.txt`: saved game state (menu choice 6)
+- `out/game_summary.txt`: final report written when the game ends
