@@ -46,3 +46,28 @@ Item symbols: `<` Master Key, `)` Energy Pack, `\` Emergency Toolkit,
 ## Output Files
 - `out/savegame.txt`: saved game state (menu choice 6)
 - `out/game_summary.txt`: final report written when the game ends
+
+## Run and Verify Determinism
+The game uses no random values, so the same input always gives the same output.
+1. Build the game (command above) from the project root.
+2. Run with the fixed test input:
+
+       .\last_train.exe < data\test_input.txt
+
+3. Copy `out/game_summary.txt` to `out/run1_summary.txt`.
+4. Run again with the same input and compare:
+
+       fc out\game_summary.txt out\run1_summary.txt
+
+   Both files must be identical (same score, energy, time, objectives).
+
+## Documentation (docs/)
+- `Project_Diagram.jpg`: architecture diagram (files and functions)
+- `Flowchart.png`: game flow from start to end
+- `ConsoleUI.png`: screenshot of the console interface
+
+## Notes
+- Run the game from the project root so `./data` and `./out` paths work.
+- The `out/` folder must exist before running (save and summary files are written there).
+- Invalid or rejected actions cost no Energy or Time.
+- Emergency Access Card gives 3 emergency trips on Lift 2 before the fuse is installed.
